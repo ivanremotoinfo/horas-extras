@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horas Extras | SuporteADV</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0d0d0d; color: #e0e0e0; padding: 24px 16px; }
+  .container { max-width: 750px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid #222; }
+  h1 { font-size: 1.5rem; color: #008080; margin-bottom: 6px; }
+  .subtitle { font-size: 0.88rem; color: #888; line-height: 1.5; }
+  .brand { font-size: 0.78rem; margin-top: 8px; color: #555; }
+  .brand span.s { color: #8B00FF; font-weight: 700; }
+  .brand span.a { color: #008080; font-weight: 700; }
+
+  .card { background: #111; border-radius: 10px; border: 1px solid #222; border-left: 3px solid #8B00FF; padding: 20px 22px; margin-bottom: 14px; transition: border-left-color 0.2s; }
+  .card:hover { border-left-color: #008080; }
+  .card-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #008080; font-weight: 700; margin-bottom: 16px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+  .field.full { grid-column: 1 / -1; }
+
+  .field label { display: block; font-size: 0.78rem; color: #888; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .field input, .field select {
+    width: 100%; padding: 9px 11px; border: 1.5px solid #333; border-radius: 6px;
+    font-size: 0.95rem; color: #fff; background: #1a1a1a; transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: #008080; box-shadow: 0 0 0 2px rgba(0,128,128,0.2); }
+  .field select option { background: #1a1a1a; }
+
+  .info-box { background: #0d1a1a; border: 1px solid #1a3a3a; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.82rem; color: #666; line-height: 1.6; }
+  .info-box b { color: #008080; }
+
+  /* Linha de horas */
+  .hora-row { display: grid; grid-template-columns: auto 1fr 1fr 1fr 36px; gap: 8px; align-items: end; margin-bottom: 8px; }
+  @media (max-width: 560px) { .hora-row { grid-template-columns: auto 1fr 1fr 36px; } }
+  .num-badge { width: 28px; height: 36px; background: #1a1a1a; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; color: #555; font-weight: 700; }
+  .btn-add { background: transparent; color: #008080; border: 1.5px dashed #008080; padding: 7px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: all 0.18s; text-transform: uppercase; margin-bottom: 14px; width: 100%; }
+  .btn-add:hover { background: #0a1a1a; }
+  .btn-rem { background: #1a0a0a; border: 1px solid #3a1a1a; color: #ff4444; width: 36px; height: 36px; border-radius: 6px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+  button.calcular { background: #008080; color: #fff; border: none; padding: 10px 26px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.07em; cursor: pointer; transition: background 0.18s; text-transform: uppercase; margin-right: 10px; }
+  button.calcular:hover { background: #006666; box-shadow: 0 0 10px rgba(0,128,128,0.4); }
+  button.limpar { background: transparent; color: #555; border: 1.5px solid #333; padding: 10px 18px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+
+  /* Resultado */
+  .resultado { background: #0a1a0a; border: 1px solid #1a4a1a; border-radius: 10px; padding: 20px 22px; margin-top: 14px; display: none; }
+  .resultado.visible { display: block; }
+  .resultado-titulo { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #008080; font-weight: 700; margin-bottom: 16px; }
+
+  .res-principal { text-align: center; margin-bottom: 20px; }
+  .res-principal label { display: block; font-size: 0.72rem; color: #555; text-transform: uppercase; margin-bottom: 6px; }
+  .res-principal .v { font-size: 1.8rem; font-weight: 700; color: #00ff00; font-family: 'Courier New', monospace; }
+  .res-principal .sub { font-size: 0.82rem; color: #555; margin-top: 4px; }
+
+  .res-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 560px) { .res-grid { grid-template-columns: 1fr 1fr; } }
+  .res-item label { display: block; font-size: 0.68rem; color: #555; text-transform: uppercase; margin-bottom: 3px; }
+  .res-item .valor { font-size: 0.9rem; font-weight: 700; color: #ccc; font-family: 'Courier New', monospace; }
+  .res-item .valor.teal { color: #008080; }
+  .res-item .valor.sec { color: #555; font-size: 0.85rem; }
+
+  .divider { border: none; border-top: 1px solid #1a3a1a; margin: 14px 0; }
+
+  /* Tabela resultado */
+  .tabela-wrap { overflow-x: auto; margin-top: 14px; }
+  .tabela-wrap summary { cursor: pointer; color: #008080; font-size: 0.82rem; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 500px; }
+  th { text-align: left; color: #555; padding: 6px 8px; border-bottom: 1px solid #222; font-size: 0.72rem; text-transform: uppercase; }
+  td { color: #999; padding: 6px 8px; border-bottom: 1px solid #1a1a1a; }
+  tr:hover td { background: #151515; }
+  td.dest { color: #00ff00; font-weight: 700; font-family: 'Courier New', monospace; }
+  tr.total-row td { color: #fff; font-weight: 700; background: #0d1a0d; border-top: 1px solid #333; }
+
+  /* Resumo por tipo */
+  .tipos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 8px; margin-bottom: 16px; }
+  .tipo-card { background: #111; border-radius: 8px; border: 1px solid #1a1a1a; padding: 12px 14px; text-align: center; }
+  .tipo-card .tc-nome { font-size: 0.72rem; color: #555; text-transform: uppercase; margin-bottom: 4px; }
+  .tipo-card .tc-horas { font-size: 0.88rem; color: #888; margin-bottom: 4px; }
+  .tipo-card .tc-valor { font-size: 1rem; font-weight: 700; color: #00ff00; font-family: 'Courier New', monospace; }
+
+  .erro { background: #1a0a0a; border: 1px solid #4a1a1a; border-radius: 8px; padding: 14px 16px; color: #ff6666; font-size: 0.88rem; margin-top: 14px; display: none; }
+  .erro.visible { display: block; }
+  .aviso { font-size: 0.72rem; color: #444; margin-top: 12px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Calculadora de Horas Extras</h1>
+    <p class="subtitle">Calcule horas extras com os adicionais corretos: 50% dias úteis, 100% domingos/feriados e noturno. Base: CLT, art. 59.</p>
+    <p class="brand"><span class="s">suporte</span><span class="a">ADV</span>.br — Ferramentas para Advogados</p>
+  </div>
+
+  <div class="card">
+    <div class="info-box">
+      <b>Adicionais legais (CLT):</b> Horas extras em dias úteis = +50% | Domingos e feriados = +100% | Adicional noturno (22h às 5h) = +20% sobre a hora diurna. Os adicionais podem ser maiores conforme convenção coletiva.
+    </div>
+
+    <div class="card-label">Dados do Empregado</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Salário mensal (R$)</label>
+        <input type="number" id="salario" placeholder="Ex: 3000,00" step="0.01" min="0" oninput="calcularHoraBase()">
+      </div>
+      <div class="field">
+        <label>Jornada semanal</label>
+        <select id="jornada" onchange="calcularHoraBase()">
+          <option value="44">44h semanais (padrão CLT)</option>
+          <option value="40">40h semanais</option>
+          <option value="36">36h semanais</option>
+          <option value="30">30h semanais</option>
+          <option value="custom">Personalizada</option>
+        </select>
+      </div>
+      <div class="field" id="wrap-jornada-custom" style="display:none">
+        <label>Horas mensais trabalhadas</label>
+        <input type="number" id="horasMensaisCustom" placeholder="Ex: 180" min="1" max="300" oninput="calcularHoraBase()">
+      </div>
+      <div class="field">
+        <label>Valor da hora normal (R$)</label>
+        <input type="number" id="valorHora" placeholder="Calculado automaticamente" step="0.01" min="0">
+      </div>
+      <div class="field">
+        <label>Adicional horas extras dia útil (%)</label>
+        <input type="number" id="adicionalDiutil" value="50" step="5" min="50" max="200">
+      </div>
+      <div class="field">
+        <label>Adicional domingo/feriado (%)</label>
+        <input type="number" id="adicionalDomFer" value="100" step="5" min="50" max="200">
+      </div>
+    </div>
+
+    <div class="card-label">Registros de Horas Extras</div>
+    <div id="horas-container"></div>
+    <button class="btn-add" onclick="addLinha()">+ Adicionar registro</button>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="calcular" onclick="calcular()">CALCULAR</button>
+      <button class="limpar" onclick="limpar()">LIMPAR</button>
+    </div>
+  </div>
+
+  <div class="erro" id="erro"></div>
+
+  <div class="resultado" id="resultado">
+    <div class="resultado-titulo">Resultado — Horas Extras</div>
+
+    <div class="res-principal">
+      <label>💰 Total a receber por horas extras</label>
+      <div class="v" id="res-total">—</div>
+      <div class="sub" id="res-sub">—</div>
+    </div>
+
+    <div class="res-grid">
+      <div class="res-item"><label>Hora normal</label><div class="valor teal" id="res-hora-normal">—</div></div>
+      <div class="res-item"><label>Total de horas</label><div class="valor" id="res-total-horas">—</div></div>
+      <div class="res-item"><label>Registros</label><div class="valor sec" id="res-registros">—</div></div>
+      <div class="res-item"><label>Salário base</label><div class="valor sec" id="res-salario">—</div></div>
+    </div>
+
+    <hr class="divider">
+    <div class="resultado-titulo">Resumo por Tipo</div>
+    <div class="tipos-grid" id="tipos-grid"></div>
+
+    <details class="tabela-wrap" open>
+      <summary>Ver detalhamento por registro</summary>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Data</th><th>Tipo</th>
+            <th>Horas</th><th>Adicional</th><th>Valor hora extra</th><th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-body"></tbody>
+      </table>
+    </details>
+
+    <p class="aviso">⚠️ Verifique a convenção coletiva da categoria — adicionais podem ser maiores que os mínimos legais. Horas noturnas têm hora ficta de 52min30s (hora noturna reduzida). O adicional noturno pode cumular com o adicional de horas extras.</p>
+  </div>
+
+</div>
+
+<script>
+let numLinhas = 0;
+
+const jornadasHoras = { '44':220, '40':200, '36':180, '30':150 };
+
+function calcularHoraBase() {
+  const salario = parseFloat(document.getElementById('salario').value) || 0;
+  const jornada = document.getElementById('jornada').value;
+  document.getElementById('wrap-jornada-custom').style.display = jornada === 'custom' ? '' : 'none';
+  const hMensais = jornada === 'custom'
+    ? (parseFloat(document.getElementById('horasMensaisCustom').value) || 220)
+    : (jornadasHoras[jornada] || 220);
+  if (salario > 0) document.getElementById('valorHora').value = (salario / hMensais).toFixed(4);
+}
+
+function addLinha(data='', tipo='diutil', horas='') {
+  numLinhas++;
+  const id = numLinhas;
+  const div = document.createElement('div');
+  div.className = 'hora-row';
+  div.id = `linha-${id}`;
+  div.innerHTML = `
+    <div class="num-badge">${id}</div>
+    <div class="field"><label>Data</label><input type="date" id="hData-${id}" value="${data}"></div>
+    <div class="field"><label>Tipo</label>
+      <select id="hTipo-${id}">
+        <option value="diutil" ${tipo==='diutil'?'selected':''}>Dia útil (+50%)</option>
+        <option value="domferiado" ${tipo==='domferiado'?'selected':''}>Dom/Feriado (+100%)</option>
+        <option value="noturno" ${tipo==='noturno'?'selected':''}>Noturno (+20%)</option>
+        <option value="noturno_extra" ${tipo==='noturno_extra'?'selected':''}>Noturno + Extra (+70%)</option>
+      </select>
+    </div>
+    <div class="field"><label>Horas</label><input type="number" id="hHoras-${id}" placeholder="Ex: 2" step="0.5" min="0.5" value="${horas}"></div>
+    <button class="btn-rem" onclick="remLinha(${id})">✕</button>`;
+  document.getElementById('horas-container').appendChild(div);
+}
+
+function remLinha(id) {
+  const el = document.getElementById(`linha-${id}`);
+  if (el) el.remove();
+}
+
+function limpar() {
+  document.getElementById('horas-container').innerHTML = '';
+  numLinhas = 0;
+  addLinha();
+  document.getElementById('resultado').classList.remove('visible');
+  hideErro();
+}
+
+function fmtMoeda(v) { return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function fmtData(d) { try { return new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'}); } catch(e) { return d; } }
+
+function showErro(msg) {
+  document.getElementById('erro').textContent = msg;
+  document.getElementById('erro').classList.add('visible');
+  document.getElementById('resultado').classList.remove('visible');
+}
+function hideErro() { document.getElementById('erro').classList.remove('visible'); }
+
+function calcular() {
+  hideErro();
+  const valorHora = parseFloat(document.getElementById('valorHora').value);
+  if (!valorHora || valorHora <= 0) return showErro('Informe o salário ou o valor da hora.');
+
+  const adicDiutil = parseFloat(document.getElementById('adicionalDiutil').value) / 100;
+  const adicDomFer = parseFloat(document.getElementById('adicionalDomFer').value) / 100;
+
+  const rows = document.querySelectorAll('[id^="linha-"]');
+  const registros = [];
+  for (const row of rows) {
+    const id = row.id.replace('linha-','');
+    const data = document.getElementById(`hData-${id}`)?.value || '';
+    const tipo = document.getElementById(`hTipo-${id}`)?.value || 'diutil';
+    const horas = parseFloat(document.getElementById(`hHoras-${id}`)?.value) || 0;
+    if (horas > 0) registros.push({ data, tipo, horas });
+  }
+  if (registros.length === 0) return showErro('Adicione ao menos um registro com horas válidas.');
+
+  const tiposConfig = {
+    diutil:       { nome:'Dia útil', adicional: adicDiutil },
+    domferiado:   { nome:'Dom/Feriado', adicional: adicDomFer },
+    noturno:      { nome:'Noturno', adicional: 0.20 },
+    noturno_extra:{ nome:'Noturno+Extra', adicional: adicDiutil + 0.20 },
+  };
+
+  let totalValor = 0, totalHoras = 0;
+  const resumoTipos = {};
+  const linhas = [];
+
+  registros.forEach((r, i) => {
+    const cfg = tiposConfig[r.tipo];
+    const adicional = cfg.adicional;
+    const valorHoraExtra = valorHora * (1 + adicional);
+    const valorTotal = valorHoraExtra * r.horas;
+    totalValor += valorTotal;
+    totalHoras += r.horas;
+
+    if (!resumoTipos[r.tipo]) resumoTipos[r.tipo] = { nome: cfg.nome, horas: 0, valor: 0, adicional };
+    resumoTipos[r.tipo].horas += r.horas;
+    resumoTipos[r.tipo].valor += valorTotal;
+
+    linhas.push({ num:i+1, data:r.data, tipo:cfg.nome, horas:r.horas, adicional, valorHoraExtra, valorTotal });
+  });
+
+  const salario = parseFloat(document.getElementById('salario').value) || 0;
+  document.getElementById('res-total').textContent = fmtMoeda(totalValor);
+  document.getElementById('res-sub').textContent = `${totalHoras.toFixed(1)}h × valor médio ${fmtMoeda(totalValor/totalHoras)}/h`;
+  document.getElementById('res-hora-normal').textContent = fmtMoeda(valorHora);
+  document.getElementById('res-total-horas').textContent = totalHoras.toFixed(1) + 'h';
+  document.getElementById('res-registros').textContent = registros.length;
+  document.getElementById('res-salario').textContent = salario > 0 ? fmtMoeda(salario) : '—';
+
+  // Tipos
+  const tg = document.getElementById('tipos-grid');
+  tg.innerHTML = '';
+  Object.values(resumoTipos).forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'tipo-card';
+    card.innerHTML = `
+      <div class="tc-nome">${t.nome}</div>
+      <div class="tc-horas">${t.horas.toFixed(1)}h | +${(t.adicional*100).toFixed(0)}%</div>
+      <div class="tc-valor">${fmtMoeda(t.valor)}</div>`;
+    tg.appendChild(card);
+  });
+
+  // Tabela
+  const tbody = document.getElementById('tabela-body');
+  tbody.innerHTML = '';
+  linhas.forEach(l => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${l.num}</td>
+      <td>${l.data ? fmtData(l.data) : '—'}</td>
+      <td style="color:#008080">${l.tipo}</td>
+      <td>${l.horas.toFixed(1)}h</td>
+      <td>+${(l.adicional*100).toFixed(0)}%</td>
+      <td>${fmtMoeda(l.valorHoraExtra)}</td>
+      <td class="dest">${fmtMoeda(l.valorTotal)}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  const trT = document.createElement('tr');
+  trT.className = 'total-row';
+  trT.innerHTML = `<td colspan="3">TOTAL</td><td>${totalHoras.toFixed(1)}h</td><td>—</td><td>—</td><td class="dest">${fmtMoeda(totalValor)}</td>`;
+  tbody.appendChild(trT);
+
+  document.getElementById('resultado').classList.add('visible');
+}
+
+// Init
+addLinha(new Date().toISOString().split('T')[0], 'diutil', '2');
+calcularHoraBase();
+
+document.getElementById('jornada').addEventListener('change', calcularHoraBase);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { const f = document.activeElement; if (f && (f.tagName==='INPUT'||f.tagName==='SELECT')) calcular(); }
+});
+</script>
+</body>
+</html>
